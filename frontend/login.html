@@ -163,11 +163,12 @@ document.getElementById("studentForm").addEventListener("submit", async (e) => {
   localStorage.setItem("lastStudentID", studentID);
 
   try {
-    const res = await fetch("https://docutrack-9l82.onrender.com/api/students/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ studentID, password }),
-    });
+    const res = await fetch("/api/students/login", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ studentID, password }),
+});
+
 
     const data = await res.json();
 
@@ -203,11 +204,12 @@ document.getElementById("staffForm").addEventListener("submit", async (e) => {
   localStorage.setItem("lastStaffID", staffID);
 
   try {
-    const res = await fetch("https://docutrack-9l82.onrender.com/api/staff/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ staffID, password }), // same naming as backend
-    });
+   const res = await fetch("/api/staff/login", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ staffID, password }),
+});
+
 
     const data = await res.json();
 

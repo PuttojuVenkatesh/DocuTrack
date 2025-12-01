@@ -162,13 +162,13 @@
     }
 
     try {
-      const res = await fetch(`https://docutrack-9l82.onrender.com/api/students/${studentID}`);
+      const res = await fetch(`/api/students/${studentID}`);
       const data = await res.json();
 
       if (res.ok) {
         const profileBox = document.querySelector(".profile-box");
         profileBox.innerHTML = `
-          <img src="https://docutrack-9l82.onrender.com/uploads/${data.photo || 'default.png'}"
+          <img src="/uploads/${data.photo || 'default.png'}"
                alt="Profile Photo"
                class="profile-photo"
                style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin-bottom:10px;">
@@ -237,7 +237,7 @@ if (studentName) formData.set("fullName", studentName);
   // Your input already uses name="noDueFile" — keep it as is.
 
   try {
-    const res = await fetch("https://docutrack-9l82.onrender.com/api/certificates/apply", {
+    const res = await fetch("/api/certificates/apply", {
       method: "POST",
       body: formData
     });
@@ -290,7 +290,7 @@ async function loadTrackStatus() {
   if (!studentId) return;
 
   try {
-    const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/student/${studentId}`);
+    const res = await fetch(`/api/certificates/student/${studentId}`);
     const data = await res.json();
     const container = document.getElementById("trackContainer");
 

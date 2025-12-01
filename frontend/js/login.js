@@ -68,7 +68,7 @@ document.getElementById("studentForm").addEventListener("submit", async (e) => {
   localStorage.setItem("lastStudentID", studentID);
 
   try {
-    const res = await fetch("https://docutrack-9l82.onrender.com/api/students/login", {
+    const res = await fetch("/api/students/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ studentID, password }),
