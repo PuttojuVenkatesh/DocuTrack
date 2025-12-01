@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pondicherry University | Department Office Registrar Dashboard</title>
+  <link rel="stylesheet" href="css/staffDashboard.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo-container">
+      <div class="logo-img">
+        <img src="logo.png" alt="Pondicherry University Logo" />
+      </div>
+      <h1>PONDICHERRY UNIVERSITY</h1>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="#" class="active">Dashboard</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Dashboard Layout -->
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h2>Staff Panel</h2>
+      <ul>
+        <li><a href="#" class="sidebar-link active" data-section="profile">My Profile</a></li>
+        <li><a href="#" class="sidebar-link" data-section="pending">Pending Applications</a></li>
+        <li><a href="#" class="sidebar-link" data-section="approved">Approved Applications</a></li>
+        <li><a href="#" class="sidebar-link" data-section="help">Help & Support</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content" id="mainContent">
+      <!-- Profile Section -->
+      <section id="profile" class="content-section active">
+        <h2>My Profile</h2>
+        <div class="profile-card">
+          <p><strong>Staff ID:</strong> <span id="staffId"></span></p>
+          <p><strong>Name:</strong> <span id="staffName"></span></p>
+          <p><strong>Department:</strong> <span id="staffDept"></span></p>
+          <p><strong>Role:</strong> <span id="staffRole"></span></p>
+          <p><strong>Email:</strong> <span id="staffEmail"></span></p>
+          <p><strong>Contact:</strong> <span id="staffContact"></span></p>
+        </div>
+      </section>
+
+      <!-- Pending Applications -->
+      <section id="pending" class="content-section">
+        <h2>Pending Applications</h2>
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Applied Date</th>
+              <th>Certificate Type</th>
+              <th>Status</th>
+              <th>Remarks</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="pendingTableBody">
+            <tr><td colspan="6">Loading pending applications...</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Approved Applications -->
+      <section id="approved" class="content-section">
+        <h2>Approved Applications</h2>
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Certificate Type</th>
+              <th>Date Approved</th>
+              <th>Approved By</th>
+            </tr>
+          </thead>
+          <tbody id="approvedTableBody">
+            <tr><td colspan="4">No approved applications yet.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Help Section -->
+      <section id="help" class="content-section">
+        <h2>Help & Support</h2>
+        <ul class="help-list">
+          <li><strong>Admin Office:</strong> admin@pondiuni.edu.in</li>
+          <li><strong>Technical Support:</strong> support@pondiuni.edu.in</li>
+          <li><strong>Phone:</strong> +91-413-2655179</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>© 2025 Pondicherry University. All rights reserved.</p>
+  </footer>
+
+  <style>
+    .fillBtn, .editBtn, .saveBtn {
+      background-color: #0077cc;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-right: 3px;
+    }
+    .fillBtn:hover, .editBtn:hover, .saveBtn:hover {
+      background-color: #005fa3;
+    }
+  </style>
+
+  
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const sidebarLinks = document.querySelectorAll('.sidebar-link');
+  const sections = document.querySelectorAll('.content-section');
+  sidebarLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      sidebarLinks.forEach(l => l.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('active'));
+      link.classList.add('active');
+      document.getElementById(link.dataset.section).classList.add('active');
+    });
+  });
+
+  // Logout
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.clear();
+    alert("Logged out successfully!");
+    window.location.href = "login.html";
+  });
+
+  // ✅ Get logged staff ID (from localStorage or fallback)
+  const staffId = localStorage.getItem("staffId") || "7423212123";
+
+  // ✅ Load staff profile from DB
+  fetch(`http://localhost:5000/api/staff/${staffId}`)
+    .then(res => res.json())
+    .then(staff => {
+      document.getElementById("staffId").textContent = staff.staffId;
+      document.getElementById("staffName").textContent = staff.name;
+      document.getElementById("staffDept").textContent = staff.department;
+      document.getElementById("staffRole").textContent = staff.role;
+      document.getElementById("staffEmail").textContent = staff.email;
+      document.getElementById("staffContact").textContent = staff.contact;
+    })
+    .catch(err => {
+      console.error("Profile load error:", err);
+      alert("⚠️ Could not load staff details from server");
+    });
+
+  // Load data
+  loadPendingApplications(staffId);
+  loadApprovedApplications();
+});
+
+async function loadPendingApplications(staffId) {
+  try {
+    const res = await fetch(`http://localhost:5000/api/staff/pending/${staffId}`);
+    const data = await res.json();
+    const tbody = document.getElementById("pendingTableBody");
+    tbody.innerHTML = "";
+
+    if (!data.length) {
+      tbody.innerHTML = "<tr><td colspan='6'>No pending applications.</td></tr>";
+      return;
+    }
+
+    data.forEach(cert => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${cert.fullName}</td>
+        <td>${new Date(cert.appliedDate).toLocaleDateString()}</td>
+        <td>${cert.type}</td>
+        <td>
+          <select class="statusDropdown" disabled>
+            <option value="Pending" ${cert.status === "Pending" ? "selected" : ""}>Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </td>
+        <td><input type="text" class="remarkInput" placeholder="Enter remarks..." value="${cert.remarks || ''}" disabled></td>
+        <td>
+          <button class="fillBtn">Fill</button>
+          <button class="saveBtn" data-id="${cert._id}" disabled>Save</button>
+        </td>
+      `;
+      tbody.appendChild(row);
+    });
+  } catch (err) {
+    console.error("Error loading pending:", err);
+    document.getElementById("pendingTableBody").innerHTML = "<tr><td colspan='6'>Failed to load applications.</td></tr>";
+  }
+}
+
+async function loadApprovedApplications() {
+  try {
+    const role = "Department Office Registrar";
+    const res = await fetch(`http://localhost:5000/api/certificates/approved?role=${encodeURIComponent(role)}`);
+    const data = await res.json();
+    const tbody = document.getElementById("approvedTableBody");
+    tbody.innerHTML = "";
+
+    if (!data.length) {
+      tbody.innerHTML = "<tr><td colspan='4'>No approved applications yet.</td></tr>";
+      return;
+    }
+
+    data.forEach(cert => {
+      const date = new Date(cert.updatedDate || cert.appliedDate).toLocaleDateString();
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${cert.fullName}</td>
+        <td>${cert.type}</td>
+        <td>${date}</td>
+        <td>Department Office Registrar</td>
+      `;
+      tbody.appendChild(row);
+    });
+  } catch (err) {
+    console.error("Error loading approved:", err);
+    document.getElementById("approvedTableBody").innerHTML = "<tr><td colspan='4'>Failed to load approved apps.</td></tr>";
+  }
+}
+
+// ✅ Handle button actions
+document.addEventListener("click", async (e) => {
+  const row = e.target.closest("tr");
+  if (!row) return;
+
+  if (e.target.classList.contains("fillBtn")) {
+    row.querySelector(".statusDropdown").disabled = false;
+    row.querySelector(".remarkInput").disabled = false;
+    row.querySelector(".saveBtn").disabled = false;
+    e.target.disabled = true;
+  }
+
+  if (e.target.classList.contains("saveBtn")) {
+    const id = e.target.dataset.id;
+    const status = row.querySelector(".statusDropdown").value;
+    const remarks = row.querySelector(".remarkInput").value.trim();
+
+    try {
+      const res = await fetch(`http://localhost:5000/api/certificates/approve/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          decision: status,
+          staffName: "Arjun",
+          staffId: "7423212123",
+          role: "Department Office Registrar",
+          remarks,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        alert("✅ Status updated successfully!");
+        await loadPendingApplications("7423212123");
+        await loadApprovedApplications();
+      } else {
+        alert("❌ Failed to update: " + (data.message || "Unknown error"));
+      }
+    } catch (err) {
+      console.error("Save error:", err);
+      alert("⚠️ Failed to update application.");
+    }
+  }
+});
+</script>
+
+</body>
+</html>

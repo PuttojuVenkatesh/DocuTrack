@@ -1,0 +1,180 @@
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* BODY */
+body {
+  background-color: #f5f8ff;
+  color: darkblue;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* NAVBAR */
+.navbar {
+  background-color: darkblue;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 40px;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-img img {
+  height: 64px;
+  width: auto;
+  object-fit: contain;
+}
+
+.navbar h1 {
+  font-size: 1.3rem;
+  letter-spacing: 0.5px;
+}
+
+.navbar nav ul {
+  list-style: none;
+  display: flex;
+  gap: 25px;
+}
+
+.navbar nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.navbar nav a.active,
+.navbar nav a:hover {
+  color: #ffd700;
+}
+
+/* MAIN SECTION */
+.register-section {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 16px;
+}
+
+.register-box {
+  width: 420px;
+  max-width: 95%;
+  background: #fff;
+  border-radius: 10px;
+  padding: 26px 30px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.12);
+  border-top: 5px solid darkblue;
+}
+
+/* TITLE */
+.title {
+  text-align: center;
+  font-size: 1.4rem;
+  color: darkblue;
+  margin-bottom: 18px;
+  font-weight: 700;
+}
+
+/* FORM */
+.register-form label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0 6px;
+  color: darkblue;
+}
+
+.register-form input,
+.register-form select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fafafa;
+  font-size: 0.98rem;
+  margin-bottom: 12px;
+  transition: border 0.3s;
+}
+
+.register-form input:focus,
+.register-form select:focus {
+  border-color: darkblue;
+  outline: none;
+}
+
+/* PASSWORD EYE ICON */
+.pw-wrap {
+  position: relative;
+}
+
+.pw-wrap input {
+  padding-right: 45px;
+}
+
+.eye-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  padding: 6px;
+  cursor: pointer;
+  color: darkblue;
+}
+
+/* BUTTON */
+.submit-btn {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 6px;
+  border: none;
+  background-color: darkblue;
+  color: white;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.submit-btn:hover {
+  background-color: darkblue;
+}
+
+/* FOOTER */
+footer {
+  background-color: darkblue;
+  color: white;
+  text-align: center;
+  padding: 12px;
+  font-size: 0.9rem;
+}
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+  .register-box {
+    padding: 20px;
+  }
+
+  .logo-img img {
+    height: 56px;
+  }
+
+  .navbar {
+    flex-direction: column;
+    gap: 8px;
+  }
+}

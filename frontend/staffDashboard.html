@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Staff Dashboard - Pondicherry University</title>
+  <link rel="stylesheet" href="css/staffDashboard.css" />
+  
+  <style>
+    /* small inline tweaks for stepper */
+    .track { display:flex; gap:16px; align-items:center; margin-top:8px; }
+    .step { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid #ccc; background:#fff; }
+    .step.done { background:#2ecc71; color:#fff; border-color:#2ecc71; }
+    .step-label { font-size:12px; text-align:center; width:120px; }
+    .step-container { display:flex; flex-direction:column; align-items:center; gap:4px; }
+    .cert-row .actions button { margin-right:6px; }
+  </style>
+
+  <style>
+  #certificateChart {
+    width: 100% !important;
+    height: 400px !important; /* fixed height to ensure visible chart */
+  }
+</style>
+
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo-container">
+      <div class="logo-img"><img src="logo.png" alt="Logo" /></div>
+      <h1>PONDICHERRY UNIVERSITY</h1>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="#" class="active">Dashboard</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <h2>Staff Panel</h2>
+      <ul>
+        <li><a href="#" class="sidebar-link active" data-section="profile">My Profile</a></li>
+        <li><a href="#" class="sidebar-link" data-section="pending">Pending Applications</a></li>
+        <li><a href="#" class="sidebar-link" data-section="approved">Approved Applications</a></li>
+        <li><a href="#" class="sidebar-link" data-section="analysis">Certificate Analysis</a></li>
+        <li><a href="#" class="sidebar-link" data-section="help">Help & Support</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <section id="profile" class="content-section active">
+        <h2>My Profile</h2>
+        <div class="profile-card">
+          <p><strong>Staff ID:</strong> <span id="staffIdEl"></span></p>
+          <p><strong>Name:</strong> <span id="staffNameEl"></span></p>
+          <p><strong>Department:</strong> <span id="staffDeptEl"></span></p>
+          <p><strong>Role:</strong> <span id="staffRoleEl"></span></p>
+          <p><strong>Email:</strong> <span id="staffEmailEl"></span></p>
+          <p><strong>Contact:</strong> <span id="staffContactEl"></span></p>
+        </div>
+      </section>
+
+      <section id="pending" class="content-section">
+        <h2>Pending Applications</h2>
+        <table class="app-table" id="pendingTable">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Applied Date</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Remarks</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="pendingTableBody">
+            <tr><td colspan="6">Loading pending applications...</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      
+       <section id="approved" class="content-section">
+         <h2>Approved Applications</h2>
+            <table class="approved-table">
+  <thead>
+    <tr>
+      <th>Student Name</th>
+      <th>Certificate Type</th>
+      <th>Approved By</th>
+      <th>Time</th>
+      <th>Remarks</th>
+    </tr>
+  </thead>
+  <tbody id="approvedTableBody"></tbody>
+</table>
+
+</section>
+
+
+      <section id="help" class="content-section">
+        <h2>Help & Support</h2>
+        <ul class="help-list">
+          <li><strong>Admin Office:</strong> admin@pondiuni.edu.in</li>
+          <li><strong>Technical Support:</strong> support@pondiuni.edu.in</li>
+          <li><strong>Phone:</strong> +91-413-2655179</li>
+        </ul>
+      </section>
+
+      <section id="analysis" class="content-section">
+  <h2>Certificate Analysis</h2>
+  <p style="margin-bottom:10px;">Overview of certificate statuses handled by your department.</p>
+
+  <div class="chart-container" style="width:600px;max-width:100%;margin:auto;background:rgba(255,255,255,0.85);padding:20px;border-radius:12px;">
+    <canvas id="certificateChart"></canvas>
+  </div>
+</section>
+
+    </main>
+  </div>
+
+  <footer><p>© 2025 Pondicherry University. All rights reserved.</p></footer>
+
+  <!-- Student modal with track UI -->
+  <div id="studentModal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); justify-content:center; align-items:center;">
+    <div style="background:#fff; padding:16px; border-radius:8px; width:700px; max-width:95%;">
+      <button id="closeModal" style="float:right;">✖</button>
+      <h3 id="modalStudentName">Student</h3>
+      <p id="modalStudentInfo"></p>
+
+      <div id="modalTrack"></div>
+
+      <div style="margin-top:12px;">
+        <label>Status</label>
+        <select id="modalStatus">
+          <option value="Pending">Pending</option>
+          <option value="Verified">Verified</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+        <input id="modalRemarks" placeholder="Remarks" style="width:60%; margin-left:8px;">
+        <button id="modalSave" style="margin-left:8px;">Save</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+  // ---------- UTIL ----------
+  function el(id){return document.getElementById(id);}
+
+  // ---------- AUTH / STAFF CONTEXT ----------
+  const staffId = localStorage.getItem("staffID");
+  const staffRole = localStorage.getItem("staffRole");
+  const staffName = localStorage.getItem("staffName") || "";
+
+  // If not logged as staff, redirect to login
+  if (!staffId || !staffRole) {
+    alert("Please login as staff first.");
+    window.location.href = "login.html";
+  }
+
+  // DOM elements
+  const pendingBody = el("pendingTableBody");
+  const approvedBody = el("approvedTableBody");
+  const modal = el("studentModal");
+  const closeModalBtn = el("closeModal");
+  const modalStudentName = el("modalStudentName");
+  const modalStudentInfo = el("modalStudentInfo");
+  const modalTrack = el("modalTrack");
+  const modalStatus = el("modalStatus");
+  const modalRemarks = el("modalRemarks");
+  const modalSave = el("modalSave");
+
+  // set profile basic placeholders while fetching
+  el("staffIdEl").textContent = staffId || "";
+  el("staffRoleEl").textContent = staffRole || "";
+  el("staffNameEl").textContent = staffName || "";
+
+  // fetch staff full details from server (optional)
+  fetch(`http://localhost:5000/api/staff/${encodeURIComponent(staffId)}`)
+    .then(r => r.json())
+    .then(staff => {
+      el("staffIdEl").textContent = staff.staffId || staffId;
+      el("staffNameEl").textContent = staff.name || staffName;
+      el("staffDeptEl").textContent = staff.department || "";
+      el("staffRoleEl").textContent = staff.role || staffRole;
+      el("staffEmailEl").textContent = staff.email || "";
+      el("staffContactEl").textContent = staff.contact || "";
+    }).catch(()=>{/* ignore */});
+
+  // ---------- LOAD PENDING & APPROVED ----------
+  async function loadPending() {
+    try {
+      const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/pending?role=${encodeURIComponent(staffRole)}`);
+      const data = await res.json();
+      pendingBody.innerHTML = "";
+      if (!data.length) {
+        pendingBody.innerHTML = "<tr><td colspan='6'>No pending applications.</td></tr>";
+        return;
+      }
+      data.forEach(cert => {
+        const tr = document.createElement("tr");
+        tr.className = "cert-row";
+        const applied = new Date(cert.appliedDate).toLocaleDateString();
+        // Build minimal track preview: show approvalFlow with currentStage
+        const flow = Array.isArray(cert.approvalFlow) ? cert.approvalFlow : [];
+        const trackHtml = flow.map((r,i) => {
+          const done = i < (cert.currentStage || 0);
+          const active = i === (cert.currentStage || 0);
+          const cls = done ? "done" : (active ? "active" : "");
+          return `<div style="display:inline-block; text-align:center; width:90px;">
+                    <div class="step ${done ? 'done' : ''}">${i+1}</div>
+                    <div class="step-label">${r}</div>
+                  </div>`;
+        }).join('');
+        tr.innerHTML = `
+          <td><button class="viewStudentBtn" data-id="${cert._id}" data-full="${escape(cert.fullName)}">${cert.fullName}</button></td>
+          <td>${applied}</td>
+          <td>${cert.type}</td>
+          
+          <td>
+  <select class="statusSelect" data-id="${cert._id}" disabled>
+    <option value="Pending" ${cert.status==="Pending"?"selected":""}>Pending</option>
+    <option value="Verified" ${cert.status==="Verified"?"selected":""}>Verified</option>
+    <option value="Approved" ${cert.status==="Approved"?"selected":""}>Approved</option>
+  </select>
+</td>
+
+<td>
+  <input type="text" class="remarkInput" value="${cert.remarks || ""}" placeholder="Enter remarks" disabled />
+</td>
+
+<td class="actions">
+  <button class="fillBtn">Fill</button>
+  <button class="editBtn" disabled>Edit</button>
+  <button class="saveBtn" data-id="${cert._id}" disabled>Save</button>
+</td>
+
+        `;
+        pendingBody.appendChild(tr);
+      });
+    } catch (err) {
+      console.error("Load pending error:", err);
+      pendingBody.innerHTML = "<tr><td colspan='6'>Failed to load applications.</td></tr>";
+    }
+  }
+
+  
+      async function loadApproved() {
+  try {
+    const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/approved?role=${encodeURIComponent(staffRole)}`);
+    if (!res.ok) throw new Error('Failed to fetch approved certificates');
+    const certs = await res.json();
+
+    const approvedBody = document.getElementById("approvedTableBody");
+    approvedBody.innerHTML = "";
+
+    if (!certs.length) {
+      approvedBody.innerHTML = `<tr><td colspan="5">No approved applications yet.</td></tr>`;
+      return;
+    }
+
+    certs.forEach(cert => {
+      // Find remarks by current staff’s role
+      const staffRemarkObj = cert.approvals?.find(
+        a => a.role.toLowerCase().replace(/\s/g, '') === staffRole.toLowerCase().replace(/\s/g, '')
+      );
+
+      const remarks = staffRemarkObj?.remarks || "—";
+      const approver = staffRemarkObj?.name || staffName || "Unknown";
+      const time = new Date(cert.updatedDate || cert.appliedDate).toLocaleString();
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${cert.fullName} (${cert.studentID || ""})</td>
+        <td>${cert.type}</td>
+        <td>${approver}</td>
+        <td>${time}</td>
+        <td>${remarks}</td>
+      `;
+      approvedBody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error("Error loading approved apps:", err);
+    document.getElementById("approvedTableBody").innerHTML =
+      `<tr><td colspan="5">Failed to load approved applications.</td></tr>`;
+  }
+}
+
+
+  // initial load
+  loadPending();
+  loadApproved();
+
+  // ---------- Row button handlers ----------
+  document.addEventListener("click", (e) => {
+    const row = e.target.closest("tr");
+    if (!row) return;
+
+    // Fill -> enable Save and remarks + status selector inside modal
+   // When staff clicks FILL
+if (e.target.classList.contains("fillBtn")) {
+  const row = e.target.closest("tr");
+  row.querySelector(".statusSelect").disabled = false;
+  row.querySelector(".remarkInput").disabled = false;
+  row.querySelector(".saveBtn").disabled = false;
+  row.querySelector(".editBtn").disabled = true;
+}
+
+
+    // View -> open modal with details (fetch cert info)
+    if (e.target.classList.contains("viewStudentBtn")) {
+      const certId = e.target.dataset.id;
+      openModal(certId);
+    }
+
+    // Allow editing again
+if (e.target.classList.contains("editBtn")) {
+  const row = e.target.closest("tr");
+  row.querySelector(".statusSelect").disabled = false;
+  row.querySelector(".remarkInput").disabled = false;
+  row.querySelector(".saveBtn").disabled = false;
+  e.target.disabled = true; // disable edit button while editing
+}
+
+
+    // Save from table row -> open modal to set status OR trigger quick approve
+   if (e.target.classList.contains("saveBtn")) {
+  const row = e.target.closest("tr");
+  const certId = e.target.dataset.id;
+  const decision = row.querySelector(".statusSelect").value;
+  const remarks = row.querySelector(".remarkInput").value.trim();
+
+  // Save to DB
+  fetch(`https://docutrack-9l82.onrender.com/api/certificates/approve/${encodeURIComponent(certId)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      decision,
+      staffName: localStorage.getItem("staffName"),
+      role: localStorage.getItem("staffRole"),
+      remarks,
+      staffId: localStorage.getItem("staffID")
+    })
+  })
+    .then(r => r.json())
+    .then(data => {
+      if (data.message) {
+        alert("✅ Status updated successfully");
+        // disable editing again
+        row.querySelector(".statusSelect").disabled = true;
+        row.querySelector(".remarkInput").disabled = true;
+        row.querySelector(".saveBtn").disabled = true;
+        row.querySelector(".editBtn").disabled = false;
+        loadPending();
+      } else {
+        alert("❌ Failed to update status");
+      }
+    })
+    .catch(err => {
+      console.error("Save error:", err);
+      alert("Server error while saving.");
+    });
+}
+
+
+    if (e.target.classList.contains("editBtn")) {
+  modalStatus.disabled = false;
+  modalRemarks.disabled = false;
+  const saveBtn = row.querySelector(".saveBtn");
+  if (saveBtn) saveBtn.disabled = false;
+}
+
+
+    const rowStatus = row.querySelector(".statusSelect").value;
+modalStatus.value = rowStatus;
+
+  });
+
+  // ---------- Modal open/close ----------
+  let currentCert = null;
+  async function openModal(certId) {
+    try {
+      const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/student/${encodeURIComponent(certId)}`);
+      // Note: this endpoint in your routes returns by studentID, not by certificate id.
+      // So fetch single certificate by id directly:
+    } catch(e){/* ignore */}
+
+    // Better: fetch certificate by id (add route if you don't have it).
+    // We will fetch all and find for now:
+    let cert;
+    try {
+      const listRes = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/pending?role=${encodeURIComponent(staffRole)}`);
+      const list = await listRes.json();
+      cert = list.find(c => c._id === certId);
+    } catch(err){
+      console.warn("fallback fetch err",err);
+    }
+
+    // If not in pending list, fetch by approved as well
+    if (!cert) {
+      try {
+        const allRes = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/approved?role=${encodeURIComponent(staffRole)}`);
+        const all = await allRes.json();
+        cert = all.find(c => c._id === certId);
+      } catch(err){}
+    }
+
+    // If still not found, try generic find by id route (if you add it)
+    if (!cert) {
+      try {
+        const r = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/byid/${encodeURIComponent(certId)}`);
+        if (r.ok) cert = await r.json();
+      } catch(e){}
+    }
+
+    if (!cert) {
+      alert("Could not load certificate details.");
+      return;
+    }
+
+    currentCert = cert;
+    modalStudentName.textContent = cert.fullName + " — " + cert.type;
+    modalStudentInfo.innerHTML = `
+  <p><strong>Student ID:</strong> ${cert.studentID || ''}</p>
+  <p><strong>Address:</strong> ${cert.address || ''}</p>
+  <p><strong>Contact:</strong> ${cert.contact || ''}</p>
+  <p><strong>Email:</strong> ${cert.mail || ''}</p>
+  <p><strong>Certificate Type:</strong> ${cert.type}</p>
+  <p><strong>Applied on:</strong> ${new Date(cert.appliedDate).toLocaleDateString()}</p>
+  <p><strong>Current Status:</strong> ${cert.status}</p>
+`;
+
+    // Hide status/remarks fields from modal for student info view only
+document.querySelector("#modalStatus").style.display = "none";
+document.querySelector("#modalRemarks").style.display = "none";
+document.querySelector("#modalSave").style.display = "none";
+
+
+    // Set modal controls
+    modalStatus.value = cert.status || "Pending";
+    modalRemarks.value = cert.remarks || "";
+    modal.style.display = "flex";
+  }
+
+  closeModalBtn.addEventListener("click", ()=> modal.style.display = "none");
+
+  // ---------- Save (approve/reject) ----------
+  modalSave.addEventListener("click", async () => {
+    if (!currentCert) return;
+    const decision = modalStatus.value;
+    const remarks = modalRemarks.value.trim();
+
+    try {
+      const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/approve/${encodeURIComponent(currentCert._id)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          decision,
+          staffName: localStorage.getItem("staffName") || staffName || "Unknown",
+          role: localStorage.getItem("staffRole") || staffRole,
+          remarks,
+          staffId: localStorage.getItem("staffId")
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert("Status updated: " + data.message);
+        modal.style.display = "none";
+        // reload both lists
+        setTimeout(() => {
+          loadPending();
+          loadApproved();
+          if (currentCert.status === "Approved") {
+  const tr = document.querySelector(`tr[data-id="${currentCert._id}"]`);
+  if (tr) {
+    tr.querySelectorAll(".fillBtn, .editBtn, .saveBtn").forEach(btn => {
+      if (btn) btn.disabled = true;
+    });
+  }
+}
+
+        }, 300);
+      } else {
+        alert("Failed: " + (data.message || "Unknown error"));
+      }
+    } catch (err) {
+      console.error("Modal save err:", err);
+      alert("Failed to update status.");
+    }
+  });
+
+  // ---------- Logout ----------
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    localStorage.removeItem("staffId");
+    localStorage.removeItem("staffRole");
+    localStorage.removeItem("staffName");
+    window.location.href = "login.html";
+  });
+
+  // ---------- Certificate Analysis ----------
+async function loadCertificateAnalysis() {
+  try {
+    const role = localStorage.getItem("staffRole");
+    const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/analysis?role=${encodeURIComponent(role)}`);
+    const data = await res.json();
+
+    console.log("Analysis data received:", data);
+
+
+    const approved = data.approved || 0;
+    const pending = data.pending || 0;
+    const rejected = data.rejected || 0;
+
+setTimeout(() => {
+  const canvas = document.getElementById("certificateChart");
+  if (!canvas) return alert("Canvas not found!");
+  const ctx = canvas.getContext("2d");
+
+  if (window.certificateChart && typeof window.certificateChart.destroy === "function") {
+  window.certificateChart.destroy();
+}
+
+
+  window.certificateChart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: ["Approved", "Pending", "Rejected"],
+      datasets: [{
+        label: "Certificates",
+        data: [approved, pending, rejected],
+        backgroundColor: ["#28a745", "#ffc107", "#dc3545"]
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: "Certificate Status Overview" }
+      },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}, 500);
+  } catch (err) {
+    console.error("Error loading analysis:", err);
+    alert("Failed to load analysis data.");
+  }
+}
+
+// Load analysis when clicking sidebar tab
+document.addEventListener("DOMContentLoaded", () => {
+  const analysisTab = document.querySelector('a[data-section="analysis"]');
+  if (analysisTab) {
+    analysisTab.addEventListener("click", loadCertificateAnalysis);
+  }
+});
+
+
+  </script>
+
+  
+
+  <script src="js/staffDashboard.js"></script>
+
+</body>
+</html>

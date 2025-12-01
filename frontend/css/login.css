@@ -1,0 +1,141 @@
+/* keep box-sizing and font consistent */
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+
+body {
+  background: linear-gradient(rgba(255,255,255,0.35), rgba(255,255,255,0.35)),
+    url("../images/home.png") center/cover no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+  animation: moveBg 40s linear infinite alternate;
+  color: #222;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes moveBg {
+  from { background-position: left center; }
+  to { background-position: right center; }
+}
+
+
+
+
+/* NAVBAR (darkblue) */
+.navbar {
+  background-color: darkblue; /* your requested dark blue */
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 32px;
+  gap: 12px;
+}
+.logo-container { display:flex; align-items:center; gap:12px; }
+.logo-img img { height: 64px; width: auto; object-fit:contain; }
+.navbar h1 { font-size: 1.25rem; letter-spacing: 0.6px; }
+.navbar nav ul { list-style:none; display:flex; gap:20px; }
+.navbar nav a { color: white; text-decoration:none; font-weight:600; }
+.navbar nav a.active, .navbar nav a:hover { color: #FFD700; }
+
+/* MAIN - center login box */
+.login-section {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 16px;
+}
+
+.box {
+  width: 420px;
+  max-width: calc(100% - 32px);
+  background: #fff;
+  border-radius: 10px;
+  padding: 26px;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.12);
+  border-top: 5px solid darkblue;
+}
+
+/* Title */
+.title { text-align:center; margin-bottom: 14px; font-size: 1.25rem; color: darkblue; }
+
+/* toggle buttons */
+.login-switch { display:flex; gap:10px; margin-bottom: 18px; }
+.switch {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  background: #f1f1f1;
+  cursor: pointer;
+  font-weight: 600;
+}
+.switch.active { background: darkblue; color: #fff; border-color: darkblue; }
+
+/* forms */
+.login-form { display: block; }
+.login-form.hidden { display: none; }
+
+.login-form label {
+  display:block; font-weight:600; margin: 8px 0 6px; color:#333;
+}
+.login-form input[type="text"],
+.login-form input[type="password"] {
+  width:100%;
+  padding: 10px 44px 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fafafa;
+  font-size: 0.98rem;
+}
+
+/* password wrapper (contains button with svg) */
+.pw-wrap { position: relative; margin-bottom: 12px; }
+.pw-wrap input { padding-right: 46px; }
+
+/* eye button (inline svg) */
+.eye-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  padding: 6px;
+  cursor: pointer;
+  color: darkblue;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.eye-btn svg { display: inline-block; color:inherit; }
+
+/* submit */
+.submit-btn {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 6px;
+  border: none;
+  background: darkblue;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.submit-btn:hover { background: #FFD700; color: darkblue; }
+
+/* Footer (darkblue) */
+footer {
+  background-color: darkblue;
+  color: white;
+  text-align: center;
+  padding: 12px 10px;
+  font-size: 0.92rem;
+}
+
+/* Responsive tweaks */
+@media (max-width: 480px) {
+  .box { padding: 18px; width: 92%; }
+  .logo-img img { height: 56px; }
+}

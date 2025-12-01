@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pondicherry University | Course Coordinator Dashboard</title>
+  <link rel="stylesheet" href="css/staffDashboard.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo-container">
+      <div class="logo-img">
+        <img src="logo.png" alt="Pondicherry University Logo" />
+      </div>
+      <h1>PONDICHERRY UNIVERSITY</h1>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="#" class="active">Dashboard</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Dashboard Layout -->
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h2>Staff Panel</h2>
+      <ul>
+        <li><a href="#" class="sidebar-link active" data-section="profile">My Profile</a></li>
+        <li><a href="#" class="sidebar-link" data-section="pending">Pending Applications</a></li>
+        <li><a href="#" class="sidebar-link" data-section="approved">Approved Applications</a></li>
+        <li><a href="#" class="sidebar-link" data-section="help">Help & Support</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content" id="mainContent">
+      <!-- Profile Section -->
+      <section id="profile" class="content-section active">
+        <h2>My Profile</h2>
+        <div class="profile-card">
+          <p><strong>Staff ID:</strong> <span id="staffId"></span></p>
+          <p><strong>Name:</strong> <span id="staffName"></span></p>
+          <p><strong>Department:</strong> <span id="staffDept"></span></p>
+          <p><strong>Role:</strong> <span id="staffRole"></span></p>
+          <p><strong>Email:</strong> <span id="staffEmail"></span></p>
+          <p><strong>Contact:</strong> <span id="staffContact"></span></p>
+        </div>
+      </section>
+
+      <!-- Pending Applications -->
+      <section id="pending" class="content-section">
+        <h2>Pending Applications</h2>
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Applied Date</th>
+              <th>Certificate Type</th>
+              <th>Status</th>
+              <th>Remarks</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="pendingTableBody">
+            <tr><td colspan="6">Loading pending applications...</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+   
+
+
+
+
+      <!-- Approved Applications -->
+      <section id="approved" class="content-section">
+        <h2>Approved Applications</h2>
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Certificate Type</th>
+              <th>Date Approved</th>
+              <th>Approved By</th>
+            </tr>
+          </thead>
+          <tbody id="approvedTableBody">
+            <tr><td colspan="4">No approved applications yet.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Help Section -->
+      <section id="help" class="content-section">
+        <h2>Help & Support</h2>
+        <ul class="help-list">
+          <li><strong>Admin Office:</strong> admin@pondiuni.edu.in</li>
+          <li><strong>Technical Support:</strong> support@pondiuni.edu.in</li>
+          <li><strong>Phone:</strong> +91-413-2655179</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>© 2025 Pondicherry University. All rights reserved.</p>
+  </footer>
+
+
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Sidebar
+  const sidebarLinks = document.querySelectorAll('.sidebar-link');
+  const sections = document.querySelectorAll('.content-section');
+  sidebarLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      sidebarLinks.forEach(l => l.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('active'));
+      link.classList.add('active');
+      document.getElementById(link.dataset.section).classList.add('active');
+    });
+  });
+
+  // Logout
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      localStorage.clear();
+      alert("Logged out successfully!");
+      window.location.href = "login.html";
+    });
+  }
+
+  // Profile
+  document.getElementById('staffId').textContent = localStorage.getItem('staffId') || "CC001";
+  document.getElementById('staffName').textContent = localStorage.getItem('staffName') || "Course Coordinator";
+  document.getElementById('staffDept').textContent = localStorage.getItem('staffDept') || "Computer Science";
+  document.getElementById('staffRole').textContent = "Course Coordinator";
+  document.getElementById('staffEmail').textContent = localStorage.getItem('staffEmail') || "cc@pondiuni.edu.in";
+  document.getElementById('staffContact').textContent = localStorage.getItem('staffContact') || "+91-9876543210";
+
+  loadApplications(); // call after DOM ready
+});
+
+// =====================
+// LOAD APPLICATIONS
+// =====================
+async function loadApplications() {
+  const role = localStorage.getItem("staffRole") || "Course Coordinator";
+
+  try {
+    const res = await fetch(`http://localhost:5000/api/certificates/pending?role=${encodeURIComponent(role)}`);
+    const pending = await res.json();
+    const tableBody = document.getElementById("pendingTableBody");
+    tableBody.innerHTML = "";
+
+    if (!pending.length) {
+      tableBody.innerHTML = `<tr><td colspan="6">No pending applications.</td></tr>`;
+      return;
+    }
+
+    pending.forEach(cert => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+         <td><button class="viewStudentBtn" data-id="${cert.studentID}">${cert.fullName}</button></td>
+         <td>${new Date(cert.appliedDate).toLocaleDateString()}</td>
+         <td>${cert.type}</td>
+         
+       <td>
+        <select id="status-${cert._id}" class="statusDropdown" disabled>
+        <option value="Pending" ${cert.status === "Pending" ? "selected" : ""}>Pending</option>
+    <option value="Verified">Verified</option>
+    <option value="Approved">Approved</option>
+    <option value="Rejected">Rejected</option>
+    </select>
+    </td>
+    <td>
+       <input type="text" id="remarks-${cert._id}" class="remarkInput" value="${cert.remarks || ""}" disabled>
+    </td>
+
+
+        <td>
+          <button class="fillBtn">Fill</button>
+          <button class="editBtn" disabled>Edit</button>
+          <button class="saveBtn" data-id="${cert._id}" disabled>Save</button>
+        </td>
+      `;
+      tableBody.appendChild(row);
+    });
+  } catch (err) {
+    console.error("Error loading applications:", err);
+  }
+}
+
+loadApprovedApplications();
+
+
+
+// =====================
+// LOAD APPROVED APPLICATIONS
+// =====================
+async function loadApprovedApplications() {
+  const role = localStorage.getItem("staffRole") || "Course Coordinator";
+  try {
+    const res = await fetch(`http://localhost:5000/api/certificates/approved?role=${encodeURIComponent(role)}`);
+    const approved = await res.json();
+    const tableBody = document.getElementById("approvedTableBody");
+    tableBody.innerHTML = "";
+
+    if (!approved.length) {
+      tableBody.innerHTML = `<tr><td colspan="4">No approved applications yet.</td></tr>`;
+      return;
+    }
+
+    approved.forEach(cert => {
+      const date = new Date(cert.updatedDate || cert.appliedDate).toLocaleDateString();
+      const approver = cert.approvals.length ? cert.approvals[cert.approvals.length - 1].name : role;
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td><button class="viewStudentBtn" data-id="${cert.studentID}">${cert.fullName}</button></td>
+        <td>${cert.type}</td>
+        <td>${date}</td>
+        <td>${approver}</td>
+      `;
+      tableBody.appendChild(row);
+    });
+  } catch (err) {
+    console.error("Error loading approved applications:", err);
+  }
+}
+
+
+// ==========================
+// STUDENT DETAILS POPUP
+// ==========================
+// document.addEventListener("click", async (e) => {
+//   if (e.target.classList.contains("viewStudentBtn")) {
+//     const studentId = e.target.dataset.id;
+//     const modal = document.getElementById("studentModal");
+//     const content = document.getElementById("studentDetailsContent");
+//     modal.style.display = "flex";
+//     content.innerHTML = "Loading student info...";
+
+//     try {
+//       const res = await fetch(`http://localhost:5000/api/students/${studentId}`);
+//       const student = await res.json();
+//       content.innerHTML = `
+//         <p><strong>Name:</strong> ${student.name || cert.fullName}</p>
+//         <p><strong>Student ID:</strong> ${student._id || studentId}</p>
+//         <p><strong>Department:</strong> ${student.department || "N/A"}</p>
+//         <p><strong>Email:</strong> ${student.email || "N/A"}</p>
+//         <p><strong>Contact:</strong> ${student.contact || "N/A"}</p>
+//         <p><strong>Address:</strong> ${student.address || "N/A"}</p>
+//       `;
+//     } catch {
+//       content.innerHTML = "❌ Unable to load student info.";
+//     }
+//   }
+// });
+
+// replace the direct getElementById listener with this safe check
+const _closeBtn = document.getElementById("closeModal");
+if (_closeBtn) {
+  _closeBtn.addEventListener("click", () => {
+    const _modal = document.getElementById("studentModal");
+    if (_modal) _modal.style.display = "none";
+  });
+}
+
+
+// ==========================
+// FILL / EDIT / SAVE BUTTONS
+// ==========================
+
+  
+  // ==========================
+// FILL / EDIT / SAVE BUTTONS (FIXED)
+// ==========================
+document.addEventListener("click", async (e) => {
+  const row = e.target.closest("tr");
+  if (!row) return;
+
+  // === Fill ===
+  if (e.target.classList.contains("fillBtn")) {
+    row.querySelector(".statusDropdown").disabled = false;
+    row.querySelector(".remarkInput").disabled = false;
+    row.querySelector(".editBtn").disabled = false;
+    row.querySelector(".saveBtn").disabled = false;
+  }
+
+  // === Edit ===
+  if (e.target.classList.contains("editBtn")) {
+    row.querySelector(".statusDropdown").disabled = false;
+    row.querySelector(".remarkInput").disabled = false;
+  }
+
+  // === Save ===
+  if (e.target.classList.contains("saveBtn")) {
+    const certificateId = e.target.dataset.id;
+    const statusSelect = row.querySelector(".statusDropdown");
+    const remarksInput = row.querySelector(".remarkInput");
+
+    const selectedStatus = statusSelect.value;
+    const remarks = remarksInput.value.trim();
+
+    try {
+      const res = await fetch(`http://localhost:5000/api/certificates/approve/${certificateId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          decision: selectedStatus,
+          staffName: "Course Coordinator",
+          role: "Course Coordinator",
+          remarks: remarks
+        })
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+  alert("✅ Status updated successfully!");
+  await loadApplications();
+  setTimeout(async () => {
+    await loadApprovedApplications();
+  }, 1500); // give MongoDB enough time
+}
+ else {
+        alert("❌ Failed to submit status: " + (data.message || "Unknown error"));
+      }
+    } catch (err) {
+      alert("⚠️ Error submitting status: " + err.message);
+    }
+  }
+});
+
+
+
+
+
+  
+// ======================
+// POPUP OPEN / CLOSE LOGIC (FINAL FIX)
+// ======================
+document.addEventListener("DOMContentLoaded", () => {
+  const modal = document.getElementById("studentModal");
+  const closeBtn = document.getElementById("closeModal");
+  const contentDiv = document.getElementById("studentDetailsContent");
+
+  // Open modal when "View Student" button clicked
+  document.addEventListener("click", async (e) => {
+    if (!e.target.classList.contains("viewStudentBtn")) return;
+    const studentId = e.target.dataset.id;
+
+    modal.style.display = "flex";
+    contentDiv.innerHTML = "<p>Loading details...</p>";
+
+    try {
+      const res = await fetch(`http://localhost:5000/api/students/${studentId}`);
+      const student = await res.json();
+
+      if (!student || student.message) {
+        contentDiv.innerHTML = "<p>Student details not found.</p>";
+        return;
+      }
+
+      contentDiv.innerHTML = `
+        <p><strong>Name:</strong> ${student.name || "N/A"}</p>
+        <p><strong>Student ID:</strong> ${student._id || studentId}</p>
+        <p><strong>Department:</strong> ${student.department || "N/A"}</p>
+        <p><strong>Email:</strong> ${student.email || "N/A"}</p>
+        <p><strong>Contact:</strong> ${student.contact || "N/A"}</p>
+        <p><strong>Address:</strong> ${student.address || "N/A"}</p>
+      `;
+    } catch (err) {
+      console.error("Error fetching student details:", err);
+      contentDiv.innerHTML = "<p>Failed to load details.</p>";
+    }
+  });
+
+  // Close when ✖ clicked
+  closeBtn.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  // Close when clicking outside the popup box
+  window.addEventListener("click", (e) => {
+    if (e.target === modal) modal.style.display = "none";
+  });
+});
+
+</script>
+
+
+  
+
+</style>
+
+<!-- Student Details Modal -->
+<div id="studentModal" class="modal" style="display:none;
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,0.6); justify-content:center; align-items:center;">
+  <div style="background:#fff; padding:20px; border-radius:10px; width:400px; position:relative;">
+    <button id="closeModal" style="position:absolute; top:10px; right:10px;">✖</button>
+    <h3>Student Details</h3>
+    <div id="studentDetailsContent">Loading...</div>
+  </div>
+</div>
+
+
+</body>
+</html>

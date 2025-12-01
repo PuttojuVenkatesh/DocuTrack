@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Register | Pondicherry University</title>
+  <link rel="stylesheet" href="css/register.css" />
+  <link rel="stylesheet" href="js/register.js">
+  <style>
+    body {
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(rgba(255,255,255,0.35), rgba(255,255,255,0.35)),
+    url("../images/home.png") center/cover no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+  animation: moveBg 35s linear infinite alternate;
+  margin: 0;
+  padding: 0;
+}
+
+@keyframes moveBg {
+  from { background-position: left center; }
+  to { background-position: right center; }
+}
+
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: darkblue; /* Dark Blue */
+      color: #fff;
+      padding: 10px 30px;
+    }
+
+    .navbar .logo-container {
+      display: flex;
+      align-items: center;
+    }
+
+    .navbar img {
+      height: 50px;
+      margin-right: 15px;
+    }
+
+    .navbar h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .navbar a.active {
+      text-decoration: underline;
+    }
+
+    /* Registration Section */
+    .login-section {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 30px 0;
+    }
+
+    .box {
+      width: 90%;
+      max-width: 500px;
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .title {
+      text-align: center;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      color: darkblue;
+    }
+
+    .login-switch {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .switch {
+      padding: 10px 15px;
+      border: none;
+      cursor: pointer;
+      background-color: #dbe2ef;
+      color: darkblue;
+      font-weight: 600;
+      border-radius: 5px;
+      margin: 0 5px;
+      transition: 0.3s;
+    }
+
+    .switch.active {
+      background-color: darkblue;
+      color: white;
+    }
+
+    form label {
+      font-weight: 500;
+      display: block;
+      margin-top: 12px;
+    }
+
+    form input,
+    form select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    .submit-btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background-color: darkblue;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover {
+      background-color: darkblue;
+    }
+
+    .pw-wrap {
+      position: relative;
+    }
+
+    .pw-wrap .eye-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    p.error-msg {
+      color: red;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .img-preview {
+      display: none;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 10px auto;
+      border: 2px solid #ccc;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      background: darkblue;
+      color: white;
+      padding: 15px 0;
+      margin-top: 40px;
+    }
+
+    .footer-content p {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo-container">
+      <div class="logo-img">
+        <img src="logo.png" alt="Pondicherry University Logo">
+      </div>
+      <h1>PONDICHERRY UNIVERSITY</h1>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="register.html" class="active">Register</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Registration Section -->
+  <main class="login-section">
+    <div class="box">
+      <h1 class="title">Registration Form</h1>
+
+      <div class="login-switch">
+        <button id="studentRegBtn" class="switch active">Student Registration</button>
+        <button id="staffRegBtn" class="switch">Staff Registration</button>
+      </div>
+
+      <!-- Student Registration Form -->
+      <form id="studentRegForm" class="login-form" action="https://docutrack-9l82.onrender.com/api/students/register" method="POST" enctype="multipart/form-data">
+        <label>Student ID</label>
+        <input type="text" name="studentID" placeholder="Enter Student ID" required>
+
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="studentPassword" name="password" placeholder="Enter Password" required
+            pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}"
+            title="Password must include uppercase, lowercase, number, and special character.">
+          <button type="button" class="eye-btn" onclick="togglePassword('studentPassword', this)">👁️</button>
+        </div>
+        <p id="studentPasswordError" class="error-msg">Invalid password format.</p>
+
+        <label>Confirm Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="studentConfirmPassword" name="confirmPassword" placeholder="Confirm Password" required>
+          <button type="button" class="eye-btn" onclick="togglePassword('studentConfirmPassword', this)">👁️</button>
+        </div>
+        <p id="studentConfirmError" class="error-msg">Passwords do not match.</p>
+
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="Enter Full Name" required>
+
+        <label>Department</label>
+        <select id="department" name="department" required>
+          <option value="">-- Select Department --</option>
+        </select>
+
+        <label>Course / Program</label>
+        <select id="course" name="course" required>
+          <option value="">-- Select Course / Program --</option>
+        </select>
+
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Enter Email" required>
+
+        <label>Contact Number</label>
+        <input type="tel" name="contact" placeholder="Enter Contact Number" required>
+
+        <label>Upload Student Photo</label>
+        <input type="file" name="photo" id="photo" accept=".jpg,.jpeg,.png" required>
+        <img id="preview" class="img-preview" alt="Preview">
+
+        <button type="submit" class="submit-btn">Register</button>
+      </form>
+
+      <!-- Staff Registration Form -->
+      <form id="staffRegForm" class="login-form hidden" action="https://docutrack-9l82.onrender.com/api/staff/register" method="POST">
+        <label>Staff ID (10 digits)</label>
+        <input type="text" name="staffId" maxlength="10" pattern="\d{10}" placeholder="Enter Staff ID" required>
+
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="staffPassword" name="password" placeholder="Enter Password" required
+            pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}">
+          <button type="button" class="eye-btn" onclick="togglePassword('staffPassword', this)">👁️</button>
+        </div>
+        <p id="staffPasswordError" class="error-msg">Invalid password format.</p>
+
+        <label>Confirm Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="staffConfirmPassword" name="confirmPassword" placeholder="Confirm Password" required>
+          <button type="button" class="eye-btn" onclick="togglePassword('staffConfirmPassword', this)">👁️</button>
+        </div>
+        <p id="staffConfirmError" class="error-msg">Passwords do not match.</p>
+
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="Enter Full Name" required>
+
+        <label>Role</label>
+        <select name="role" required>
+          <option value="">-- Select Role --</option>
+          <option value="Course Coordinator">Course Coordinator</option>
+          <option value="Department Office Registrar">Department Office Registrar</option>
+          <option value="Head of Department">Head of Department</option>
+          <option value="Vice-Chancellor">Vice-Chancellor</option>
+          <option value="Assistant Registrar of Convocation Department">Assistant Registrar of Convocation Department</option>
+          <option value="University Registrar">University Registrar</option>
+          <option value="Discharge Section">Discharge Section</option>
+          <option value="Controller of Examination">Controller of Examination</option>
+        </select>
+
+        <label>Department</label>
+        <input type="text" name="department" placeholder="Enter Department" required>
+
+        <label>Contact Number</label>
+        <input type="tel" name="contact" placeholder="Enter Contact Number" required>
+
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Enter Email" required>
+
+        <button type="submit" class="submit-btn">Register</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <p>© 2025 Pondicherry University. All rights reserved.</p>
+      <p>Kalapet, Puducherry – 605014 | Ph: +91-413-2655179</p>
+    </div>
+  </footer>
+
+  <script>
+    // Toggle between forms
+    const studentRegBtn = document.getElementById('studentRegBtn');
+    const staffRegBtn = document.getElementById('staffRegBtn');
+    const studentRegForm = document.getElementById('studentRegForm');
+    const staffRegForm = document.getElementById('staffRegForm');
+
+    studentRegBtn.addEventListener('click', () => {
+      studentRegForm.classList.remove('hidden');
+      staffRegForm.classList.add('hidden');
+      studentRegBtn.classList.add('active');
+      staffRegBtn.classList.remove('active');
+    });
+
+    staffRegBtn.addEventListener('click', () => {
+      staffRegForm.classList.remove('hidden');
+      studentRegForm.classList.add('hidden');
+      staffRegBtn.classList.add('active');
+      studentRegBtn.classList.remove('active');
+    });
+
+    // Password visibility toggle
+    function togglePassword(id, btn) {
+      const field = document.getElementById(id);
+      if (field.type === "password") {
+        field.type = "text";
+        btn.textContent = "🙈";
+      } else {
+        field.type = "password";
+        btn.textContent = "👁️";
+      }
+    }
+
+    // Password validation for student
+    const studentPassword = document.getElementById("studentPassword");
+    const studentConfirmPassword = document.getElementById("studentConfirmPassword");
+    const studentPasswordError = document.getElementById("studentPasswordError");
+    const studentConfirmError = document.getElementById("studentConfirmError");
+
+    studentPassword.addEventListener("input", () => {
+      const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+      studentPasswordError.style.display = regex.test(studentPassword.value) ? "none" : "block";
+    });
+
+    studentConfirmPassword.addEventListener("input", () => {
+      studentConfirmError.style.display =
+        studentConfirmPassword.value !== studentPassword.value ? "block" : "none";
+    });
+
+    // Preview student photo
+    const photoInput = document.getElementById("photo");
+    const preview = document.getElementById("preview");
+    photoInput.addEventListener("change", function () {
+      const file = this.files[0];
+      if (file) {
+        const validTypes = ["image/jpeg", "image/jpg", "image/png"];
+        if (!validTypes.includes(file.type)) {
+          alert("Please upload a valid image file (.jpg, .jpeg, .png)");
+          this.value = "";
+          preview.style.display = "none";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          preview.src = e.target.result;
+          preview.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Departments and Courses
+    const deptCourses = {
+  // 🏛️ School of Tamil Language & Literature
+  "Sri Subramania Bharathi School of Tamil Language & Literature": [
+    "M.A. Tamil",
+    "Ph.D. Tamil"
+  ],
+
+  // 💼 School of Management
+  "School of Management": [
+    "MBA (Business Administration)",
+    "MBA (Banking Technology)",
+    "MBA (Financial Technology)",
+    "MBA (Data Analytics)",
+    "MBA (International Business)",
+    "MBA (Tourism & Travel Management)",
+    "MBA (Logistics & Supply Chain Management) (Self-Finance)",
+    "Ph.D. Management"
+  ],
+
+  "Department of Management Studies": [
+    "MBA (Business Administration)",
+    "Ph.D. Management"
+  ],
+
+  "Department of Commerce": [
+    "M.Com (Business Finance)",
+    "M.Com (Accounting & Taxation)",
+    "Ph.D. Commerce"
+  ],
+
+  "Department of Economics": [
+    "M.A. Economics",
+    "Ph.D. Economics"
+  ],
+
+  "Department of Tourism Studies": [
+    "MBA (Tourism & Travel Management)",
+    "M.Sc Tourism Studies / M.A Tourism",
+    "Ph.D. Tourism Studies"
+  ],
+
+  "Department of Banking Technology": [
+    "MBA (Banking Technology)",
+    "Ph.D. Banking Technology"
+  ],
+
+  "Department of International Business": [
+    "MBA (International Business)",
+    "Ph.D. International Business"
+  ],
+
+  // 📊 Ramanujan School of Mathematical Sciences
+  "Ramanujan School of Mathematical Sciences": [
+    "B.Sc. (Hons.) Mathematics",
+    "M.Sc. Mathematics",
+    "M.Sc. Quantitative Finance",
+    "M.Sc. Statistics",
+    "Ph.D. Mathematics",
+    "Ph.D. Statistics"
+  ],
+
+  "Department of Mathematics": [
+    "B.Sc. (Hons.) Mathematics",
+    "M.Sc. Mathematics",
+    "Ph.D. Mathematics"
+  ],
+
+  "Department of Statistics": [
+    "B.Sc. (Hons.) Statistics",
+    "M.Sc. Statistics",
+    "Ph.D. Statistics"
+  ],
+
+  // 🔬 School of Physical, Chemical & Applied Sciences
+  "Department of Physics": [
+    "B.Sc. (Hons.) Physics",
+    "M.Sc. Physics",
+    "Ph.D. Physics"
+  ],
+
+  "Department of Chemistry": [
+    "B.Sc. (Hons.) Chemistry",
+    "M.Sc. Chemistry",
+    "Ph.D. Chemistry"
+  ],
+
+  "Department of Earth Sciences / Applied Geology": [
+    "B.Sc. (Hons.) Applied Geology",
+    "M.Sc. Applied Geology",
+    "M.Sc. Geophysics",
+    "Ph.D. Earth Sciences / Geology"
+  ],
+
+  "Department of Applied Psychology": [
+    "M.Sc. Applied Psychology",
+    "Ph.D. Applied Psychology"
+  ],
+
+  // 🧬 School of Life Sciences
+  "Department of Biochemistry & Molecular Biology": [
+    "M.Sc. Biochemistry & Molecular Biology",
+    "Ph.D. Biochemistry & Molecular Biology"
+  ],
+
+  "Department of Microbiology": [
+    "M.Sc. Microbiology",
+    "Ph.D. Microbiology"
+  ],
+
+  "Department of Biotechnology": [
+    "M.Sc. Biotechnology",
+    "Ph.D. Biotechnology"
+  ],
+
+  "Department of Ecology & Environmental Sciences": [
+    "M.Sc. Ecology",
+    "M.Sc. Environmental Sciences",
+    "M.Tech. Environmental Engineering & Management",
+    "Ph.D. Ecology & Environmental Sciences"
+  ],
+
+  "Department of Food Science & Technology": [
+    "M.Sc. Food Science & Nutrition",
+    "M.Sc. Food Science & Technology",
+    "Ph.D. Food Science & Nutrition / Food Science & Technology"
+  ],
+
+  "Centre for Bioinformatics": [
+    "M.Sc. Bioinformatics",
+    "Ph.D. Bioinformatics"
+  ],
+
+  // 🎥 School of Media & Communication
+  "Department of Electronic Media & Mass Communication": [
+    "M.Sc. Electronic Media",
+    "M.A. Mass Communication",
+    "Ph.D. Mass Communication / Electronic Media"
+  ],
+
+  // ⚙️ School of Engineering & Technology
+  "Department of Computer Science & Engineering": [
+    "B.Sc. (Hons.) Computer Science",
+    "M.Sc. Computer Science & Engineering",
+    "M.Tech. Computer Science & Engineering",
+    "M.C.A. Computer Applications",
+    "Ph.D. Computer Science & Engineering"
+  ],
+
+  "Department of Electronics Engineering / ECE": [
+    "M.Tech. Electronics & Communication Engineering",
+    "Ph.D. Electronics & Communication Engineering"
+  ],
+
+  "Centre for Nano Sciences & Technology": [
+    "M.Tech. Nano Science & Technology",
+    "Ph.D. Nano Science & Technology"
+  ],
+
+  "Centre for Green Energy Technology": [
+    "M.Tech. Green Energy Technology",
+    "Ph.D. Green Energy Technology"
+  ],
+
+  "Centre for Pollution Control & Environmental Engineering": [
+    "M.Tech. Environmental Engineering & Management"
+  ],
+
+  // 📚 School of Humanities & Languages
+  "Department of English": [
+    "M.A. English & Comparative Literature",
+    "Ph.D. English"
+  ],
+
+  "Department of French": [
+    "M.A. French (Translation & Interpretation)",
+    "Ph.D. French"
+  ],
+
+  "Department of Hindi": [
+    "M.A. Hindi",
+    "Ph.D. Hindi"
+  ],
+
+  "Department of Sanskrit": [
+    "M.A. Sanskrit",
+    "Ph.D. Sanskrit"
+  ],
+
+  "Department of Philosophy": [
+    "M.A. Philosophy",
+    "Ph.D. Philosophy"
+  ],
+
+  // 🎭 School of Performing Arts
+  "School of Performing Arts": [
+    "M.P.A. Drama & Theatre Arts",
+    "Ph.D. Drama & Theatre Arts"
+  ],
+
+  // 🌍 School of Social Sciences & International Studies
+  "Department of Anthropology": [
+    "M.A. Anthropology",
+    "Ph.D. Anthropology"
+  ],
+
+  "Department of Sociology": [
+    "M.A. Sociology",
+    "Ph.D. Sociology"
+  ],
+
+  "Department of Social Work": [
+    "M.S.W. Master of Social Work",
+    "Ph.D. Social Work"
+  ],
+
+  "Department of History": [
+    "M.A. History",
+    "Ph.D. History"
+  ],
+
+  "Department of Politics & International Studies": [
+    "M.A. Politics & International Relations",
+    "M.A. Political Science",
+    "Ph.D. Political Science / Politics & International Studies"
+  ],
+
+  "Centre for European Studies / South Asian Studies": [
+    "Ph.D. European Studies",
+    "Ph.D. South Asian Studies"
+  ],
+
+  // ⚖️ School of Law
+  "School of Law": [
+    "L.L.M. Master of Laws",
+    "Ph.D. Law"
+  ],
+
+  // 🎓 School of Education
+  "School of Education": [
+    "M.Ed. Master of Education",
+    "Ph.D. Education"
+  ],
+
+  // 📖 School of Library & Information Science
+  "School of Library & Information Science": [
+    "M.L.I.S. Library & Information Science",
+    "Ph.D. Library & Information Science"
+  ],
+
+  // 🏃‍♂️ School of Physical Education & Sports
+  "School of Physical Education & Sports": [
+    "M.P.Ed. Physical Education & Sports",
+    "Ph.D. Physical Education & Sports"
+  ]
+};
+
+
+    const departmentSelect = document.getElementById("department");
+    const courseSelect = document.getElementById("course");
+
+    for (let dept in deptCourses) {
+      const option = document.createElement("option");
+      option.value = dept;
+      option.textContent = dept;
+      departmentSelect.appendChild(option);
+    }
+
+    departmentSelect.addEventListener("change", function () {
+      const selectedDept = this.value;
+      courseSelect.innerHTML = '<option value="">-- Select Course / Program --</option>';
+      if (deptCourses[selectedDept]) {
+        deptCourses[selectedDept].forEach(course => {
+          const option = document.createElement("option");
+          option.value = course;
+          option.textContent = course;
+          courseSelect.appendChild(option);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

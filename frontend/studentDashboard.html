@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard | Pondicherry University</title>
+  <link rel="stylesheet" href="css/studentDashboard.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo-container">
+      <img src="logo.png" alt="Pondicherry University Logo" class="logo-img" />
+      <h1>PONDICHERRY UNIVERSITY</h1>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="#" id="dashboardLink" class="active">Dashboard</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h2>Student Panel</h2>
+      <ul>
+        <li><button onclick="showSection('apply')">Apply for Certificate</button></li>
+        <li><button onclick="showSection('track')">Track Status</button></li>
+        <li><button onclick="showSection('profile')">Profile</button></li>
+        <li><button onclick="showSection('help')">Help / Support</button></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Apply for Certificate -->
+      <section id="apply" class="section active">
+        <h2>Apply for Certificate</h2>
+        <p><strong>Student:</strong> <span id="studentInfo"></span></p>
+
+        <form id="applyForm" class="apply-form">
+          <!-- <label>Student ID:</label>
+          <input type="text" name="studentId" required />
+
+          <label>Full Name:</label>
+          <input type="text" name="fullName" required /> -->
+
+          <label>Certificate Type:</label>
+<select id="certificateType" name="type" onchange="toggleFileUpload()" required>
+  <option value="">-- Select Certificate Type --</option>
+  <option value="Provisional">Provisional Certificate</option>
+  <option value="Transfer Certificate">Transfer Certificate</option>
+  <option value="Bonafide Certificate">Bonafide Certificate</option>
+  <option value="Conduct Certificate">Conduct Certificate</option>
+  <option value="Consolidated Certificate">Consolidated Certificate</option>
+  <option value="Convocation Certificate">Convocation Certificate</option>
+</select>
+
+<!-- New: File Upload (Visible only for certain certificates) -->
+<div id="fileUploadSection" class="hidden">
+  <label>Upload No Due Certificate (Library Clearance):</label>
+  <input type="file" id="noDueFile" name="noDueFile" accept="image/*" />
+</div>
+
+
+          <label>Address:</label>
+          <input type="text" name="address" required />
+
+          <label>Contact Number:</label>
+          <input type="number" name="contact" required />
+
+          <label>Email ID:</label>
+          <input type="email" name="mail" required />
+
+          <label>Delivery Method:</label>
+          <select id="delivery" name="delivery" onchange="toggleAuthorizedFields()">
+            <option value="In-person">In Person Pickup</option>
+            <option value="post">Postal Delivery</option>
+            <option value="digital">Digital Copy</option>
+            <option value="authorized">Authorized Person Pickup</option>
+          </select>
+
+          <!-- Authorized Person Fields -->
+          <div id="authorizedFields" class="hidden">
+            <label>Authorized Person Name:</label>
+            <input type="text" name="authName" placeholder="Enter name" />
+
+            <label>Authorized Person Contact:</label>
+            <input type="number" name="authContact" placeholder="Enter contact number" />
+
+            <label>Relation with Student:</label>
+            <input type="text" name="authRelation" placeholder="Enter relation" />
+          </div>
+
+          <button type="submit" class="submit-btn">Submit</button>
+        </form>
+      </section>
+
+      <!-- Track Status -->
+      <section id="track" class="section">
+        <h2>Track Application Status</h2>
+        <div id="trackContainer" class="tracker"></div>
+      </section>
+
+      <!-- Profile -->
+      <section id="profile" class="section">
+        <h2>Student Profile</h2>
+        <div class="profile-box"></div>
+      </section>
+
+      <!-- Help / Support -->
+      <section id="help" class="section">
+        <h2>Help / Support</h2>
+        <p>If you face any issues, please contact:</p>
+        <ul>
+          <li>Email: support@pondiuni.edu.in</li>
+          <li>Phone: +91-413-2655179</li>
+        </ul>
+        <h3>About Pondicherry University</h3>
+        <p>
+          Pondicherry University promotes excellence in teaching and research. 
+          Stay updated on <a href="https://www.pondiuni.edu.in/academic-calendar/">Academic Calendar</a> and 
+          <a href="https://www.pondiuni.edu.in/events/">Recent Happenings</a> on the official website.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Pondicherry University. All rights reserved.</p>
+    <p>Kalapet, Puducherry – 605014 | Ph: +91-413-2655179</p>
+  </footer>
+
+  <!-- Correct JS Link (not CSS link!) -->
+  <script src="js/studentDashboard.js"></script>
+
+  <!-- Dashboard Script -->
+ <!-- Dashboard Script -->
+<script>
+  // ---------- Utility ----------
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function toggleAuthorizedFields() {
+    const delivery = document.getElementById('delivery').value;
+    document.getElementById('authorizedFields').classList.toggle('hidden', delivery !== 'authorized');
+  }
+
+  // ---------- Load Profile ----------
+  async function loadStudentProfile() {
+    const studentID = localStorage.getItem("studentID");
+    if (!studentID) {
+      alert("Session expired. Please log in again.");
+      window.location.href = "login.html";
+      return;
+    }
+
+    try {
+      const res = await fetch(`https://docutrack-9l82.onrender.com/api/students/${studentID}`);
+      const data = await res.json();
+
+      if (res.ok) {
+        const profileBox = document.querySelector(".profile-box");
+        profileBox.innerHTML = `
+          <img src="https://docutrack-9l82.onrender.com/uploads/${data.photo || 'default.png'}"
+               alt="Profile Photo"
+               class="profile-photo"
+               style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin-bottom:10px;">
+          <p><strong>Name:</strong> ${data.name}</p>
+          <p><strong>Department:</strong> ${data.department}</p>
+          <p><strong>Roll Number:</strong> ${data.studentID}</p>
+          <p><strong>Course:</strong> ${data.course}</p>
+          <p><strong>Contact:</strong> ${data.contact}</p>
+          <p><strong>Email:</strong> ${data.email}</p>
+        `;
+      } else {
+        alert("Failed to load profile details.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Error fetching student profile.");
+    }
+  }
+
+  // ---------- Logout ----------
+  document.getElementById("logoutBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    localStorage.removeItem("studentID");
+    localStorage.removeItem("studentName");
+    localStorage.removeItem("studentDept");
+    alert("Logged out successfully!");
+    window.location.href = "login.html";
+  });
+
+  // ---------- On Load ----------
+  window.addEventListener("DOMContentLoaded", loadStudentProfile);
+
+  function toggleFileUpload() {
+  const type = document.getElementById("certificateType").value;
+  const uploadSection = document.getElementById("fileUploadSection");
+
+  // Certificates requiring mandatory file
+  const requiresUpload = ["Transfer Certificate", "Bonafide Certificate", "Conduct Certificate"];
+  if (requiresUpload.includes(type)) {
+    uploadSection.classList.remove("hidden");
+    document.getElementById("noDueFile").setAttribute("required", "true");
+  } else {
+    uploadSection.classList.add("hidden");
+    document.getElementById("noDueFile").removeAttribute("required");
+  }
+}
+
+document.getElementById("studentInfo").innerText =
+  `${localStorage.getItem("studentName")} (${localStorage.getItem("studentID")})`;
+
+
+
+    document.getElementById("applyForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const formData = new FormData(form);
+
+    const studentID = localStorage.getItem("studentID") || localStorage.getItem("studentId");
+const studentName = localStorage.getItem("studentName");
+
+if (studentID) formData.set("studentID", studentID);
+if (studentName) formData.set("fullName", studentName);
+
+
+  // file input name must be 'noDueFile' (our server expects that in upload.single)
+  // Your input already uses name="noDueFile" — keep it as is.
+
+  try {
+    const res = await fetch("https://docutrack-9l82.onrender.com/api/certificates/apply", {
+      method: "POST",
+      body: formData
+    });
+    const data = await res.json();
+   if (res.ok) {
+  alert("✅ Certificate applied successfully!");
+  form.reset();
+} else if (data.message && data.message.includes("already applied")) {
+  alert("⚠️ You have already applied for this certificate.");
+} else {
+  alert("❌ " + (data.message || "Server error"));
+}
+
+  } catch (err) {
+    console.error("apply error:", err);
+    alert("❌ Server error");
+  }
+});
+
+
+
+// Helper: Format approval timeline like your image
+function generateApprovalTimeline(cert) {
+  if (!cert.approvalFlow || cert.approvalFlow.length === 0) return "";
+
+  const approvals = cert.approvals || [];
+  return cert.approvalFlow.map((role, index) => {
+    const approval = approvals.find(a => a.role === role);
+    const approved = approval && approval.decision === "Approved";
+    const approvedDate = approval ? new Date(approval.date).toLocaleDateString() : "—";
+    const statusText = approved ? "Approved" : index === cert.currentStage ? "Awaiting" : "—";
+
+    return `
+      <tr>
+        <td>${role}</td>
+        <td>${approvedDate}</td>
+        <td>${statusText}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+  
+
+
+// ---------- Track Status ----------
+
+async function loadTrackStatus() {
+  const studentId = localStorage.getItem("studentID");
+  if (!studentId) return;
+
+  try {
+    const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/student/${studentId}`);
+    const data = await res.json();
+    const container = document.getElementById("trackContainer");
+
+    if (data.length === 0) {
+      container.innerHTML = "<p>No certificates applied yet.</p>";
+      return;
+    }
+
+    container.innerHTML = data.map(cert => {
+      const appliedDate = new Date(cert.appliedDate).toLocaleDateString();
+
+      const roles = ["Course Coordinator", "Department Incharge", "Head of Department"];
+      const approvals = cert.approvals || [];
+
+      // Determine current pending role
+      let currentPending =
+        roles.find(r => !approvals.find(a => a.role === r && a.decision === "Approved")) ||
+        "Completed";
+
+      // Determine if all are approved
+      const allApproved = cert.status === "Approved";
+
+      // Build timeline circles
+      const timelineHTML = roles
+        .map(role => {
+          const approval = approvals.find(a => a.role === role);
+          const approved = allApproved || (approval && approval.decision === "Approved");
+          const dateText = approved
+            ? new Date(approval?.date || cert.approvedDate || Date.now()).toLocaleDateString()
+            : "—";
+          const colorClass = approved ? "circle done" : "circle pending";
+
+          return `
+            <div class="timeline-step">
+              <div class="${colorClass}"></div>
+              <p class="role">${role}</p>
+              <p class="date">${dateText}</p>
+            </div>
+          `;
+        })
+        .join('<div class="arrow"></div>');
+
+      // Final return block for each certificate card
+      return `
+        <div class="track-card">
+          <h3>${cert.type}</h3>
+          <p><strong>Applied on:</strong> ${appliedDate}</p>
+          <div class="timeline-container">${timelineHTML}</div>
+          <p class="final-status">
+            ${
+              cert.status === "Approved"
+                ? "✅ Status: Approved"
+                : cert.status === "Rejected"
+                ? "❌ Status: Rejected"
+                : `⏳ Status: Awaiting staff review at ${currentPending}`
+            }
+          </p>
+        </div>
+      `;
+    }).join("");
+
+  } catch (err) {
+    console.error("Error loading track status:", err);
+  }
+}
+
+
+// Call it when "Track Status" section is opened
+document.querySelector('button[onclick="showSection(\'track\')"]').addEventListener('click', loadTrackStatus);
+
+   
+
+
+
+      
+</script>
+
+</body>
+</html>

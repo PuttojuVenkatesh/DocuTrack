@@ -1,0 +1,171 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  background: linear-gradient(rgba(255,255,255,0.35), rgba(255,255,255,0.35)),
+    url("../images/home.png") center/cover no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+  animation: moveBg 35s linear infinite alternate;
+  color: #222;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes moveBg {
+  from { background-position: left center; }
+  to { background-position: right center; }
+}
+
+
+/* Navbar */
+.navbar {
+  background-color: darkblue;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 50px;
+  flex-wrap: wrap;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.logo {
+  height: 60px;
+}
+
+.navbar h1 {
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.navbar ul {
+  display: flex;
+  gap: 25px;
+  list-style: none;
+}
+
+.navbar a {
+  text-decoration: none;
+  color: white;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+.navbar a:hover,
+.navbar a.active {
+  color: #FFD700;
+}
+
+/* Hero Section */
+.hero {
+  background: linear-gradient(rgba(255,255,255,0.4), rgba(255,255,255,0.4)),
+    url("../images/home.png") center/cover no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+  animation: moveBg 40s linear infinite alternate;
+  color: black;
+  text-align: center;
+  padding: 120px 20px;
+}
+
+@keyframes moveBg {
+  from { background-position: left center; }
+  to { background-position: right center; }
+}
+
+
+.hero-content h2 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+
+.hero-content p {
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+}
+
+.btn {
+  background-color: #FFD700;
+  color: #004225;
+  padding: 10px 25px;
+  border-radius: 5px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background-color: #ffeb3b;
+}
+
+/* About Section */
+.about {
+  padding: 50px 20px;
+  background-color: white;
+  text-align: center;
+}
+
+.about h2 {
+  color: black;
+  margin-bottom: 15px;
+}
+
+.about p {
+  max-width: 700px;
+  margin: auto;
+  line-height: 1.6;
+}
+
+.logo-img img {
+  height: 90px;         /* increased for better visibility */
+  width: auto;          /* keeps correct proportions */
+  object-fit: contain;  /* ensures image fits cleanly */
+}
+
+
+/* Footer */
+footer {
+  background-color: darkblue;
+  color: white;
+  text-align: center;
+  padding: 15px 10px;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+  }
+  .navbar ul {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hero-content h2 {
+    font-size: 2rem;
+  }
+}
+
+/* Register button in navbar */
+.btn-register {
+  background-color: #FFD700;
+  color: darkblue;
+  padding: 6px 14px;
+  border-radius: 5px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+.btn-register:hover {
+  background-color: white;
+  color: darkblue;
+}
+

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pondicherry University | Department Office Dashboard</title>
+  <link rel="stylesheet" href="css/staffDashboard.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo-container">
+      <div class="logo-img">
+        <img src="logo.png" alt="Pondicherry University Logo" />
+      </div>
+      <h1>PONDICHERRY UNIVERSITY</h1>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="#" class="active">Dashboard</a></li>
+        <li><a href="#" id="logoutBtn">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <h2>Staff Panel</h2>
+      <ul>
+        <li><a href="#" class="sidebar-link active" data-section="profile">My Profile</a></li>
+        <li><a href="#" class="sidebar-link" data-section="pending">Pending Applications</a></li>
+        <li><a href="#" class="sidebar-link" data-section="approved">Approved Applications</a></li>
+        <li><a href="#" class="sidebar-link" data-section="help">Help & Support</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content" id="mainContent">
+      <section id="profile" class="content-section active">
+        <h2>My Profile</h2>
+        <div class="profile-card">
+          <p><strong>Staff ID:</strong> <span id="staffId"></span></p>
+          <p><strong>Name:</strong> <span id="staffName"></span></p>
+          <p><strong>Department:</strong> <span id="staffDept"></span></p>
+          <p><strong>Role:</strong> <span id="staffRole"></span></p>
+          <p><strong>Email:</strong> <span id="staffEmail"></span></p>
+          <p><strong>Contact:</strong> <span id="staffContact"></span></p>
+        </div>
+      </section>
+
+      <section id="pending" class="content-section">
+        <h2>Pending Applications</h2>
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Applied Date</th>
+              <th>Certificate Type</th>
+              <th>Status</th>
+              <th>Remarks</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="pendingTableBody">
+            <tr><td colspan="6">Loading pending applications...</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="approved" class="content-section">
+        <h2>Approved Applications</h2>
+        <table class="app-table">
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Certificate Type</th>
+              <th>Date Approved</th>
+              <th>Approved By</th>
+            </tr>
+          </thead>
+          <tbody id="approvedTableBody">
+            <tr><td colspan="4">No approved applications yet.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="help" class="content-section">
+        <h2>Help & Support</h2>
+        <ul class="help-list">
+          <li><strong>Admin Office:</strong> admin@pondiuni.edu.in</li>
+          <li><strong>Technical Support:</strong> support@pondiuni.edu.in</li>
+          <li><strong>Phone:</strong> +91-413-2655179</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>© 2025 Pondicherry University. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const sidebarLinks = document.querySelectorAll('.sidebar-link');
+    const sections = document.querySelectorAll('.content-section');
+    sidebarLinks.forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        sidebarLinks.forEach(l => l.classList.remove('active'));
+        sections.forEach(s => s.classList.remove('active'));
+        link.classList.add('active');
+        document.getElementById(link.dataset.section).classList.add('active');
+      });
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      alert("You have logged out successfully!");
+      window.location.href = "login.html";
+    });
+
+   document.getElementById('staffId').textContent = "HOD001";
+document.getElementById('staffName').textContent = "Head of Department";
+document.getElementById('staffDept').textContent = "Computer Science";
+document.getElementById('staffRole').textContent = "Head of Department";
+document.getElementById('staffEmail').textContent = "hod@pondiuni.edu.in";
+document.getElementById('staffContact').textContent = "+91-9876501234";
+  </script>
+</body>
+</html>
