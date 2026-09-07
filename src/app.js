@@ -4,6 +4,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const fs = require("fs");
 
 const connectDB = require("./db");
 const studentRoutes = require("./routes/studentRoutes");
@@ -12,8 +13,11 @@ const certificateRoutes = require("./routes/certificateRoutes");
 
 const app = express();
 
-// Path to frontend folder: backend/frontend
-const FRONTEND_DIR = path.join(__dirname, "../frontend");
+// Serve the React production build when it exists, with the legacy frontend as fallback.
+const REACT_FRONTEND_DIR = path.join(__dirname, "../frontend-react/dist");
+const FRONTEND_DIR = fs.existsSync(REACT_FRONTEND_DIR)
+  ? REACT_FRONTEND_DIR
+  : path.join(__dirname, "../frontend");
 
 // Connect DB
 connectDB();

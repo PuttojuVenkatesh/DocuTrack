@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/app.js",
-    "dev": "nodemon src/app.js"
+    "dev": "nodemon src/app.js",
+    "client": "vite --config frontend-react/vite.config.mjs",
+    "client:build": "vite build --config frontend-react/vite.config.mjs"
   },
   "keywords": [],
   "author": "",
