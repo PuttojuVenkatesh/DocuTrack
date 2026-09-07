@@ -148,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const staffId = localStorage.getItem("staffId") || "7423212123";
 
   // ✅ Load staff profile from DB
-  fetch(`http://localhost:5000/api/staff/${staffId}`)
+  fetch(`/api/staff/${staffId}`)
     .then(res => res.json())
     .then(staff => {
       document.getElementById("staffId").textContent = staff.staffId;
@@ -170,7 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadPendingApplications(staffId) {
   try {
-    const res = await fetch(`http://localhost:5000/api/staff/pending/${staffId}`);
+    const res = await fetch(`/api/staff/pending/${staffId}`);
     const data = await res.json();
     const tbody = document.getElementById("pendingTableBody");
     tbody.innerHTML = "";
@@ -210,7 +210,7 @@ async function loadPendingApplications(staffId) {
 async function loadApprovedApplications() {
   try {
     const role = "Department Office Registrar";
-    const res = await fetch(`http://localhost:5000/api/certificates/approved?role=${encodeURIComponent(role)}`);
+    const res = await fetch(`/api/certificates/approved?role=${encodeURIComponent(role)}`);
     const data = await res.json();
     const tbody = document.getElementById("approvedTableBody");
     tbody.innerHTML = "";
@@ -255,7 +255,7 @@ document.addEventListener("click", async (e) => {
     const remarks = row.querySelector(".remarkInput").value.trim();
 
     try {
-      const res = await fetch(`http://localhost:5000/api/certificates/approve/${id}`, {
+      const res = await fetch(`/api/certificates/approve/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -67,7 +67,7 @@ router.post("/login", async (req, res) => {
     // Generate JWT (optional)
     const token = jwt.sign(
       { id: staff._id, role: staff.role },
-      "secret123",
+      process.env.JWT_SECRET,
       { expiresIn: "2h" }
     );
 

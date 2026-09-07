@@ -156,7 +156,7 @@ async function loadApplications() {
   const role = localStorage.getItem("staffRole") || "Course Coordinator";
 
   try {
-    const res = await fetch(`http://localhost:5000/api/certificates/pending?role=${encodeURIComponent(role)}`);
+    const res = await fetch(`/api/certificates/pending?role=${encodeURIComponent(role)}`);
     const pending = await res.json();
     const tableBody = document.getElementById("pendingTableBody");
     tableBody.innerHTML = "";
@@ -209,7 +209,7 @@ loadApprovedApplications();
 async function loadApprovedApplications() {
   const role = localStorage.getItem("staffRole") || "Course Coordinator";
   try {
-    const res = await fetch(`http://localhost:5000/api/certificates/approved?role=${encodeURIComponent(role)}`);
+    const res = await fetch(`/api/certificates/approved?role=${encodeURIComponent(role)}`);
     const approved = await res.json();
     const tableBody = document.getElementById("approvedTableBody");
     tableBody.innerHTML = "";
@@ -250,7 +250,7 @@ async function loadApprovedApplications() {
 //     content.innerHTML = "Loading student info...";
 
 //     try {
-//       const res = await fetch(`http://localhost:5000/api/students/${studentId}`);
+//       const res = await fetch(`/api/students/${studentId}`);
 //       const student = await res.json();
 //       content.innerHTML = `
 //         <p><strong>Name:</strong> ${student.name || cert.fullName}</p>
@@ -312,7 +312,7 @@ document.addEventListener("click", async (e) => {
     const remarks = remarksInput.value.trim();
 
     try {
-      const res = await fetch(`http://localhost:5000/api/certificates/approve/${certificateId}`, {
+      const res = await fetch(`/api/certificates/approve/${certificateId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -363,7 +363,7 @@ document.addEventListener("DOMContentLoaded", () => {
     contentDiv.innerHTML = "<p>Loading details...</p>";
 
     try {
-      const res = await fetch(`http://localhost:5000/api/students/${studentId}`);
+      const res = await fetch(`/api/students/${studentId}`);
       const student = await res.json();
 
       if (!student || student.message) {

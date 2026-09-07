@@ -184,7 +184,7 @@
   el("staffNameEl").textContent = staffName || "";
 
   // fetch staff full details from server (optional)
-  fetch(`http://localhost:5000/api/staff/${encodeURIComponent(staffId)}`)
+  fetch(`/api/staff/${encodeURIComponent(staffId)}`)
     .then(r => r.json())
     .then(staff => {
       el("staffIdEl").textContent = staff.staffId || staffId;
@@ -198,7 +198,7 @@
   // ---------- LOAD PENDING & APPROVED ----------
   async function loadPending() {
     try {
-      const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/pending?role=${encodeURIComponent(staffRole)}`);
+      const res = await fetch(`/api/certificates/pending?role=${encodeURIComponent(staffRole)}`);
       const data = await res.json();
       pendingBody.innerHTML = "";
       if (!data.length) {
@@ -255,7 +255,7 @@
   
       async function loadApproved() {
   try {
-    const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/approved?role=${encodeURIComponent(staffRole)}`);
+    const res = await fetch(`/api/certificates/approved?role=${encodeURIComponent(staffRole)}`);
     if (!res.ok) throw new Error('Failed to fetch approved certificates');
     const certs = await res.json();
 
@@ -339,7 +339,7 @@ if (e.target.classList.contains("editBtn")) {
   const remarks = row.querySelector(".remarkInput").value.trim();
 
   // Save to DB
-  fetch(`https://docutrack-9l82.onrender.com/api/certificates/approve/${encodeURIComponent(certId)}`, {
+  fetch(`/api/certificates/approve/${encodeURIComponent(certId)}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -388,7 +388,7 @@ modalStatus.value = rowStatus;
   let currentCert = null;
   async function openModal(certId) {
     try {
-      const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/student/${encodeURIComponent(certId)}`);
+      const res = await fetch(`/api/certificates/student/${encodeURIComponent(certId)}`);
       // Note: this endpoint in your routes returns by studentID, not by certificate id.
       // So fetch single certificate by id directly:
     } catch(e){/* ignore */}
@@ -397,7 +397,7 @@ modalStatus.value = rowStatus;
     // We will fetch all and find for now:
     let cert;
     try {
-      const listRes = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/pending?role=${encodeURIComponent(staffRole)}`);
+      const listRes = await fetch(`/api/certificates/pending?role=${encodeURIComponent(staffRole)}`);
       const list = await listRes.json();
       cert = list.find(c => c._id === certId);
     } catch(err){
@@ -407,7 +407,7 @@ modalStatus.value = rowStatus;
     // If not in pending list, fetch by approved as well
     if (!cert) {
       try {
-        const allRes = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/approved?role=${encodeURIComponent(staffRole)}`);
+        const allRes = await fetch(`/api/certificates/approved?role=${encodeURIComponent(staffRole)}`);
         const all = await allRes.json();
         cert = all.find(c => c._id === certId);
       } catch(err){}
@@ -416,7 +416,7 @@ modalStatus.value = rowStatus;
     // If still not found, try generic find by id route (if you add it)
     if (!cert) {
       try {
-        const r = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/byid/${encodeURIComponent(certId)}`);
+        const r = await fetch(`/api/certificates/byid/${encodeURIComponent(certId)}`);
         if (r.ok) cert = await r.json();
       } catch(e){}
     }
@@ -459,7 +459,7 @@ document.querySelector("#modalSave").style.display = "none";
     const remarks = modalRemarks.value.trim();
 
     try {
-      const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/approve/${encodeURIComponent(currentCert._id)}`, {
+        const res = await fetch(`/api/certificates/approve/${encodeURIComponent(currentCert._id)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -509,7 +509,7 @@ document.querySelector("#modalSave").style.display = "none";
 async function loadCertificateAnalysis() {
   try {
     const role = localStorage.getItem("staffRole");
-    const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/analysis?role=${encodeURIComponent(role)}`);
+    const res = await fetch(`/api/certificates/analysis?role=${encodeURIComponent(role)}`);
     const data = await res.json();
 
     console.log("Analysis data received:", data);

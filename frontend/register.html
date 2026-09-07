@@ -226,7 +226,7 @@
       </div>
 
       <!-- Student Registration Form -->
-      <form id="studentRegForm" class="login-form" action="https://docutrack-9l82.onrender.com/api/students/register" method="POST" enctype="multipart/form-data">
+      <form id="studentRegForm" class="login-form" action="/api/students/register" method="POST" enctype="multipart/form-data">
         <label>Student ID</label>
         <input type="text" name="studentID" placeholder="Enter Student ID" required>
 
@@ -273,7 +273,7 @@
       </form>
 
       <!-- Staff Registration Form -->
-      <form id="staffRegForm" class="login-form hidden" action="https://docutrack-9l82.onrender.com/api/staff/register" method="POST">
+      <form id="staffRegForm" class="login-form hidden" action="/api/staff/register" method="POST">
         <label>Staff ID (10 digits)</label>
         <input type="text" name="staffId" maxlength="10" pattern="\d{10}" placeholder="Enter Staff ID" required>
 

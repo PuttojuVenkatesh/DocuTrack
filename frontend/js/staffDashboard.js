@@ -54,7 +54,7 @@ console.log("Staff Session =>", { staffID, staffName, staffRole, staffDept });
 
   async function loadPending() {
   try {
-    const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/pending?role=${encodeURIComponent(staffRole)}`);
+     const res = await fetch(`/api/certificates/pending?role=${encodeURIComponent(staffRole)}`);
     if (!res.ok) throw new Error('Failed to fetch');
     const certs = await res.json();
 
@@ -77,7 +77,7 @@ console.log("Staff Session =>", { staffID, staffName, staffRole, staffDept });
         <td>
           <button class="approve-btn">Approve</button>
           <button class="reject-btn">Reject</button>
-          ${c.uploadedFile ? `<a href="https://docutrack-9l82.onrender.com/uploads/${c.uploadedFile}" target="_blank">View File</a>` : ''}
+            ${c.uploadedFile ? `<a href="/uploads/${c.uploadedFile}" target="_blank">View File</a>` : ''}
         </td>
       </tr>
     `).join('');
@@ -96,7 +96,7 @@ console.log("Staff Session =>", { staffID, staffName, staffRole, staffDept });
       const remark = tr.querySelector('.remark-input').value || '';
       const decision = e.target.matches('.approve-btn') ? 'Approved' : 'Rejected';
       try {
-        const res = await fetch(`https://docutrack-9l82.onrender.com/api/certificates/approve/${id}`, {
+        const res = await fetch(`/api/certificates/approve/${id}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ staffID, staffName, role: staffRole, decision, remarks: remark })
